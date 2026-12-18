@@ -2,7 +2,7 @@
 
 Control an original ControlByWeb WebRelay-Quad locally using Home Assistant's built-in Modbus integration. This is an independent community example, not a ControlByWeb product.
 
-The configuration is for **one** original X-WR-4R3 device. Protocol calls were exercised on an X-WR-4R3-E running firmware 2.75c; other models and firmware have not been verified. The example Home Assistant package and dashboard have not yet been validated in a running Home Assistant installation.
+The configuration is for **one** original X-WR-4R3 device. Protocol calls were exercised from Windows on an X-WR-4R3-E running firmware 2.75c; other models and firmware have not been verified. Package loading/schema and entity creation have been confirmed on Home Assistant Core 2026.12.2. Live Home Assistant-to-relay switch and pulse operation remains **unverified** pending network commissioning; the earlier protocol checks are not Home Assistant actuator tests.
 
 ## Safety and security
 
@@ -17,10 +17,12 @@ The configuration is for **one** original X-WR-4R3 device. Protocol calls were e
 2. Set a unique setup password. Leave the optional **control** password disabled if using Modbus, and apply the network restrictions above. Record the device's setup credentials privately, never in the package or a public issue.
 3. Back up your Home Assistant configuration. Enable [packages](https://www.home-assistant.io/docs/configuration/packages/) if not already enabled. Add `packages: !include_dir_named packages` under the existing `homeassistant:` key; do not create a second `homeassistant:` key or replace other existing settings.
 4. Copy [`webrelay_quad.yaml`](webrelay_quad.yaml) to `/config/packages/webrelay_quad.yaml` and change `host` and the optional preset-pulse URL to the device's actual IP. Merge carefully if your installation already has Modbus hubs or matching entity IDs. Do not overwrite existing configuration.
-5. In Home Assistant, check configuration and restart. Find the four WebRelay switches and four pulse-duration helpers. Before pressing a pulse button, set each duration deliberately; the helper's first value is its minimum, 0.1 seconds. Values are restored across restarts when Home Assistant has a previous state.
-6. With loads disconnected, test each switch and pulse and verify the actual device response. Add the example [`dashboard-view.yaml`](dashboard-view.yaml) as a view in an existing dashboard using the raw dashboard editor; entity IDs may need adjustment to match your installation.
+5. In Home Assistant, check configuration and restart. Find the four WebRelay switches, four pulse-duration helpers, four pulse buttons, all-off button, and three scripts. Check their actual entity IDs in Developer Tools > States and adjust package action references and dashboard entities if needed. Before pressing a pulse button, set each duration deliberately; the helper's first value is its minimum, 0.1 seconds. Values are restored across restarts when Home Assistant has a previous state.
+6. With loads disconnected, test each switch and pulse and verify the actual device response. Append the example [`dashboard-view.yaml`](dashboard-view.yaml) to the `views:` list in an existing dashboard using the raw dashboard editor; preserve all existing views and adjust entity IDs to match your installation.
 
-The package provides four switches, four adjustable pulse buttons, an all-off button, `script.webrelay_pulse`, `script.webrelay_set_all`, `script.webrelay_all_off`, and an optional HTTP action for the device's configured preset pulse. `script.webrelay_pulse` uses relay numbers 1–4 and seconds 0.1–86400; it rejects invalid inputs. A Modbus pulse is timed on the device, not by a Home Assistant delay.
+The package provides four switches, four adjustable pulse buttons, an all-off button, three scripts (YAML keys `webrelay_pulse`, `webrelay_set_all`, and `webrelay_all_off`), and an optional HTTP action for the device's configured preset pulse. `webrelay_pulse` uses relay numbers 1–4 and seconds 0.1–86400; it rejects invalid inputs. A Modbus pulse is timed on the device, not by a Home Assistant delay.
+
+Do not assume script entity IDs always equal their YAML keys. On the confirmed installation, the combined script with YAML key `webrelay_set_all` appeared as `script.webrelay_set_all_relays`, derived from its alias; the other two were `script.webrelay_pulse` and `script.webrelay_all_off`. Use your installation's actual IDs in script dialogs, dashboard actions, and automations.
 
 For several devices, assign each a unique IP and copy the package with **unique hub name, names, unique IDs, helper IDs, scripts, template references, REST command names and dashboard entity IDs**. Never connect multiple unconfigured units at the same factory IP. Test each independently. This is an example, not an automatic multi-device installer.
 
@@ -44,6 +46,8 @@ Device configuration remains in its web setup pages; this example does not confi
 
 - **Unavailable:** confirm routing and TCP port 502 from the Home Assistant host, the correct IP and disabled control password. Check Home Assistant logs and connection limits.
 - **Config check fails:** check YAML indentation and duplicate integration keys, entity IDs, or hub names; use one existing `homeassistant:` section. Review the current [Modbus documentation](https://www.home-assistant.io/integrations/modbus/).
+- **Combined script missing / "Only one type can be specified":** keep `selector: {boolean: null}` for all four fields in `webrelay_set_all`. When loading packages, an empty mapping in `{boolean: {}}` can be discarded during merging, leaving an invalid empty selector. After correcting an existing package, run `script.reload` and confirm that the script was created using its actual entity ID.
+- **Modbus polling warning:** keep all four `scan_interval: 5` settings (seconds). Home Assistant warns that intervals below 5 seconds may cause stability issues. After changing an existing package, run `modbus.reload` or restart Home Assistant.
 - **Pulse not visible:** the pulse may be shorter than the polling interval. Observe the LED or use appropriately isolated external feedback; a switch state is not confirmation of contact operation.
 - **Button errors:** set a valid duration and inspect the script trace and logs. A missing or unavailable helper is not substituted with a default.
 

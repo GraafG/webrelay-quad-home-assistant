@@ -15,28 +15,28 @@ modbus:
         slave: 255
         address: 0
         write_type: coil
-        scan_interval: 2
+        scan_interval: 5
         verify: {input_type: coil, address: 0, state_on: 1, state_off: 0}
       - name: WebRelay Quad Relay 2
         unique_id: webrelay_quad_relay_2
         slave: 255
         address: 1
         write_type: coil
-        scan_interval: 2
+        scan_interval: 5
         verify: {input_type: coil, address: 1, state_on: 1, state_off: 0}
       - name: WebRelay Quad Relay 3
         unique_id: webrelay_quad_relay_3
         slave: 255
         address: 2
         write_type: coil
-        scan_interval: 2
+        scan_interval: 5
         verify: {input_type: coil, address: 2, state_on: 1, state_off: 0}
       - name: WebRelay Quad Relay 4
         unique_id: webrelay_quad_relay_4
         slave: 255
         address: 3
         write_type: coil
-        scan_interval: 2
+        scan_interval: 5
         verify: {input_type: coil, address: 3, state_on: 1, state_off: 0}
 
 # Pulse length per relay (used by the pulse buttons). The device cannot report its own preset over Modbus.
@@ -81,10 +81,10 @@ script:
     alias: WebRelay set all relays
     mode: queued
     fields:
-      relay_1: {name: Relay 1, default: false, selector: {boolean: {}}}
-      relay_2: {name: Relay 2, default: false, selector: {boolean: {}}}
-      relay_3: {name: Relay 3, default: false, selector: {boolean: {}}}
-      relay_4: {name: Relay 4, default: false, selector: {boolean: {}}}
+      relay_1: {name: Relay 1, default: false, selector: {boolean: null}}
+      relay_2: {name: Relay 2, default: false, selector: {boolean: null}}
+      relay_3: {name: Relay 3, default: false, selector: {boolean: null}}
+      relay_4: {name: Relay 4, default: false, selector: {boolean: null}}
     sequence:
       - action: modbus.write_coil
         data:
