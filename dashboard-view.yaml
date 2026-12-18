@@ -1,0 +1,59 @@
+title: WebRelay Quad
+path: webrelay-quad
+icon: mdi:electric-switch
+type: sections
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Relay controls
+        heading_style: title
+      - type: markdown
+        content: "Switches latch. Pulsing turns a relay off at the end, even if it was already on. Confirm wiring before operating."
+      - type: entities
+        title: Relay 1
+        entities:
+          - entity: switch.webrelay_quad_relay_1
+            name: Latched output
+          - entity: input_number.webrelay_pulse_1
+            name: Pulse duration
+          - entity: button.webrelay_quad_relay_1_pulse
+            name: Pulse relay 1
+      - type: entities
+        title: Relay 2
+        entities:
+          - entity: switch.webrelay_quad_relay_2
+            name: Latched output
+          - entity: input_number.webrelay_pulse_2
+            name: Pulse duration
+          - entity: button.webrelay_quad_relay_2_pulse
+            name: Pulse relay 2
+      - type: entities
+        title: Relay 3
+        entities:
+          - entity: switch.webrelay_quad_relay_3
+            name: Latched output
+          - entity: input_number.webrelay_pulse_3
+            name: Pulse duration
+          - entity: button.webrelay_quad_relay_3_pulse
+            name: Pulse relay 3
+      - type: entities
+        title: Relay 4
+        entities:
+          - entity: switch.webrelay_quad_relay_4
+            name: Latched output
+          - entity: input_number.webrelay_pulse_4
+            name: Pulse duration
+          - entity: button.webrelay_quad_relay_4_pulse
+            name: Pulse relay 4
+      - type: button
+        entity: button.webrelay_quad_all_off
+        name: Turn all relays off
+        icon: mdi:power
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.webrelay_quad_all_off
+          confirmation:
+            text: Turn all four relays off?
