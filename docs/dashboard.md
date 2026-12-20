@@ -14,7 +14,15 @@ Install the one generated package for the selected transport combination with it
 
 The dashboard YAML files have distinct `path` values (`webrelay-quad`, `webrelay-xml`, and `webrelay-http`), so they become separate tabs in Home Assistant. The default Modbus path preserves the existing bookmark/URL; namespaced generated variants derive a unique path from the namespace. Entity IDs are generated from the package's display names unless customized; inspect the actual IDs in Developer Tools > States after loading a package.
 
-## WebRelay · Modbus
+## Screenshots
+
+These screenshots were captured at a **1920x1080 browser viewport**, with dark theme and the sidebar hidden, from a real Home Assistant 2026.12 installation. A temporary dashboard rendered the committed [`webrelay-quad-view.yaml`](../rendered/default/webrelay-quad-view.yaml), [`webrelay-xml-view.yaml`](../rendered/default/webrelay-xml-view.yaml), and [`webrelay-http-view.yaml`](../rendered/default/webrelay-http-view.yaml) from `rendered/default/`; the rendered view YAML was byte-identical to those repository files. The views used live Modbus switches, shared `input_number.webrelay_pulse_1` through `_4` helpers, and XML binary sensors. All four relays were OFF, and no command was sent while capturing.
+
+**Layout only:** the final generated merged `webrelay_quad.yaml` from this branch has not been loaded on that installation, and these captures do not exercise the script actions behind the buttons. Split files remain source components, not separate deployable packages. Each page is taller than 1080 pixels, so its top and scrolled-to-end captures together show every card, including Relay 4 and **Turn all relays off**. The supplied PNGs are unchanged.
+
+The displayed `1,5 s` uses the capture profile's comma decimal separator; the actual helper default is **1.5 seconds**. Friendly names come from that installation: `WebRelay relay 1 pulse` and `WebRelay XML Relay 1` match [`shared/pulse_helpers.yaml`](../shared/pulse_helpers.yaml) and the [XML source component](../xml/webrelay_quad.yaml), respectively (likewise for relays 2-4).
+
+### WebRelay · Modbus
 
 The Modbus tab has one sectioned card per relay:
 
@@ -25,7 +33,15 @@ The Modbus tab has one sectioned card per relay:
 
 The switch state is not independent contact feedback. A pulse shorter than the 5-second poll interval can finish before Home Assistant observes the energized state.
 
-## WebRelay · XML
+![WebRelay Modbus tab, top of the page, showing relay switches and pulse controls at 1920x1080](images/webrelay-modbus-tab-1920x1080.png)
+
+*1920x1080 — Modbus tab, top of the page.*
+
+![WebRelay Modbus tab scrolled to the end, including Relay 4 and Turn all relays off at 1920x1080](images/webrelay-modbus-tab-bottom-1920x1080.png)
+
+*1920x1080 — Modbus tab, bottom of the page.*
+
+### WebRelay · XML
 
 The XML tab has one sectioned card per relay:
 
@@ -38,7 +54,15 @@ The XML tab has one sectioned card per relay:
 
 XML and HTTP share the native GET service and four scripts from [`shared/http_commands.yaml`](../shared/http_commands.yaml). Dashboard buttons are direct dashboard actions into those scripts; there are no generated template-button entities. A command action does not optimistically change a binary sensor. The provided Home Assistant REST package polls every **10 seconds**. A pulse shorter than that interval can finish entirely between polls and be missed in Home Assistant even though the relay operated. Use physical or appropriately isolated external feedback when pulse visibility matters. All command URLs use `stateFull.xml`, which returned XML with valid HTTP headers on the tested firmware; `/state.xml` was not suitable for ordinary HTTP clients. In the verified Home Assistant REST representation, `value` is a JSON string containing a `datavalues` object; each sensor therefore reads `(value | from_json).datavalues.relayNstate`.
 
-## WebRelay · HTTP
+![WebRelay XML tab, top of the page, showing polled relay state and command controls at 1920x1080](images/webrelay-xml-tab-1920x1080.png)
+
+*1920x1080 — XML tab, top of the page.*
+
+![WebRelay XML tab scrolled to the end, including Relay 4 and Turn all relays off at 1920x1080](images/webrelay-xml-tab-bottom-1920x1080.png)
+
+*1920x1080 — XML tab, bottom of the page.*
+
+### WebRelay · HTTP
 
 The HTTP tab is deliberately **command-only**:
 
@@ -49,6 +73,14 @@ The HTTP tab is deliberately **command-only**:
 - **Turn all relays off** sends one combined OFF query for all four relays.
 
 This transport is intentionally **command-only**. It does not poll `stateFull.xml`, create status entities, or infer a relay state from a successful command. XML and HTTP call the same shared `rest_command` and script API. Every command script captures the REST response, continues only for a 2xx status, and raises a stopping script error for non-2xx status; transport failures also stop at the action because retries/continuation are not enabled. Use the Modbus or XML tab when visible state is required; use an appropriately isolated physical indicator or external feedback to verify HTTP-only operation.
+
+![WebRelay HTTP tab, top of the page, showing command-only relay and pulse controls at 1920x1080](images/webrelay-http-tab-1920x1080.png)
+
+*1920x1080 — HTTP tab, top of the page.*
+
+![WebRelay HTTP tab scrolled to the end, including Relay 4 and Turn all relays off at 1920x1080](images/webrelay-http-tab-bottom-1920x1080.png)
+
+*1920x1080 — HTTP tab, bottom of the page.*
 
 ## HTTP method limit
 

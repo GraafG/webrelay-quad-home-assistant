@@ -3,6 +3,7 @@ from __future__ import annotations
 import itertools
 import json
 import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -385,6 +386,33 @@ class RepositoryTests(unittest.TestCase):
             )
             with self.assertRaises(ValueError):
                 load_devices(config_path)
+
+    def test_documentation_screenshots_are_1920x1080_pngs(self):
+        images = ROOT / "docs" / "images"
+        references = []
+        for source in (ROOT / "README.md", ROOT / "docs" / "dashboard.md"):
+            for target in re.findall(
+                r"\[[^\]]*\]\(([^)]+)\)",
+                source.read_text(encoding="utf-8"),
+            ):
+                parsed = urlsplit(target)
+                if parsed.scheme or parsed.netloc:
+                    continue
+                path = (source.parent / parsed.path).resolve()
+                if images in path.parents:
+                    references.append((source, path))
+
+        self.assertTrue(references, "no documentation screenshots referenced")
+        for source, path in references:
+            with self.subTest(source=source.relative_to(ROOT), image=path.name):
+                self.assertTrue(path.is_file(), f"missing screenshot: {path}")
+                with path.open("rb") as image:
+                    header = image.read(24)
+                self.assertEqual(len(header), 24)
+                self.assertEqual(
+                    header[:16], b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+                )
+                self.assertEqual(struct.unpack(">II", header[16:24]), (1920, 1080))
 
     def test_documentation_caveats_and_local_links(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

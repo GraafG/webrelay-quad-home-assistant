@@ -4,6 +4,8 @@ Control an original ControlByWeb WebRelay-Quad locally with Home Assistant. Choo
 
 **Dashboard guide:** [WebRelay dashboard tabs and 2026-12-19 verification](docs/dashboard.md) explains the three dashboard views, their state sources, controls, confirmations, and the observed device tests.
 
+See the [1920x1080 dashboard screenshots](docs/dashboard.md#screenshots) for top and bottom views of all three tabs; these show layout only, not validation of the final merged package or its button actions.
+
 This is an independent community example, not a ControlByWeb product. The repository keeps separate transport dashboards and state components, while generated deployments merge shared helpers and shared HTTP commands into one package per device/namespace. This avoids duplicate YAML keys when Modbus, XML, and HTTP are selected together.
 
 ## Transport navigation
@@ -120,7 +122,7 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 
-The checks cover duplicate YAML keys, XML `from_json` extraction, shared helpers and GET command references, combined all-off, direct dashboard actions, 1.5-second defaults, five-device generation, duplicate IP/effective-namespace rejection, unique IDs, every transport combination, local documentation links, and overwrite safety. They use temporary output only and do not load packages into Home Assistant or actuate a device.
+The checks cover duplicate YAML keys, XML `from_json` extraction, shared helpers and GET command references, combined all-off, direct dashboard actions, 1.5-second defaults, five-device generation, duplicate IP/effective-namespace rejection, unique IDs, every transport combination, local documentation links, referenced 1920x1080 PNG screenshots, and overwrite safety. They use temporary output only and do not load packages into Home Assistant or actuate a device.
 
 ## References
 
