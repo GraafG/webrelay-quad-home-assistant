@@ -1,0 +1,4 @@
+# Command-only HTTP component marker.
+# The generated selected-transport package supplies shared/pulse_helpers.yaml and
+# shared/http_commands.yaml; it creates no status entities for this tab.
+{}

@@ -1,0 +1,14 @@
+{
+  "devices": [
+    {
+      "name": "garage",
+      "host": "192.0.2.10",
+      "transports": ["modbus", "xml", "http"]
+    },
+    {
+      "name": "gate",
+      "host": "192.0.2.11",
+      "transports": ["modbus", "http"]
+    }
+  ]
+}

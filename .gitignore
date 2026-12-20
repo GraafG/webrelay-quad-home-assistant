@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+devices.local.json
+generated/

@@ -1,0 +1,23 @@
+# State component for one original ControlByWeb WebRelay-Quad using stateFull.xml.
+# Replace 192.0.2.10 with the device IP.
+# Generated packages merge this with shared/pulse_helpers.yaml and,
+# when commands are selected, shared/http_commands.yaml.
+
+rest:
+  - resource: "http://192.0.2.10/stateFull.xml"
+    method: GET
+    timeout: 5
+    scan_interval: 10
+    binary_sensor:
+      - name: WebRelay XML Relay 1
+        unique_id: webrelay_xml_relay_1
+        value_template: "{{ (value | from_json).datavalues.relay1state == '1' }}"
+      - name: WebRelay XML Relay 2
+        unique_id: webrelay_xml_relay_2
+        value_template: "{{ (value | from_json).datavalues.relay2state == '1' }}"
+      - name: WebRelay XML Relay 3
+        unique_id: webrelay_xml_relay_3
+        value_template: "{{ (value | from_json).datavalues.relay3state == '1' }}"
+      - name: WebRelay XML Relay 4
+        unique_id: webrelay_xml_relay_4
+        value_template: "{{ (value | from_json).datavalues.relay4state == '1' }}"

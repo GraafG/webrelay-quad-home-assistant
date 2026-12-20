@@ -1,0 +1,93 @@
+# Example for one original ControlByWeb WebRelay-Quad over Modbus TCP.
+# Replace 192.0.2.10 with the device IP and review the README before connecting loads.
+# Modbus is disabled when the device's control password is enabled.
+
+modbus:
+  - name: webrelay_quad
+    type: tcp
+    host: 192.0.2.10
+    port: 502
+    timeout: 3
+    delay: 0
+    switches:
+      - name: WebRelay Quad Relay 1
+        unique_id: webrelay_quad_relay_1
+        slave: 255
+        address: 0
+        write_type: coil
+        scan_interval: 5
+        verify: {input_type: coil, address: 0, state_on: 1, state_off: 0}
+      - name: WebRelay Quad Relay 2
+        unique_id: webrelay_quad_relay_2
+        slave: 255
+        address: 1
+        write_type: coil
+        scan_interval: 5
+        verify: {input_type: coil, address: 1, state_on: 1, state_off: 0}
+      - name: WebRelay Quad Relay 3
+        unique_id: webrelay_quad_relay_3
+        slave: 255
+        address: 2
+        write_type: coil
+        scan_interval: 5
+        verify: {input_type: coil, address: 2, state_on: 1, state_off: 0}
+      - name: WebRelay Quad Relay 4
+        unique_id: webrelay_quad_relay_4
+        slave: 255
+        address: 3
+        write_type: coil
+        scan_interval: 5
+        verify: {input_type: coil, address: 3, state_on: 1, state_off: 0}
+
+script:
+  # Modbus FC16: the register address varies by relay and contains float32 seconds in swapped 16-bit words.
+  webrelay_pulse:
+    alias: WebRelay pulse relay
+    mode: queued
+    fields:
+      relay:
+        name: Relay
+        required: true
+        default: 1
+        selector: {number: {min: 1, max: 4, mode: box}}
+      seconds:
+        name: Duration
+        description: Optional override; otherwise the shared helper for the relay is used.
+        selector: {number: {min: 0.1, max: 86400, step: 0.1, unit_of_measurement: s, mode: box}}
+    sequence:
+      - variables:
+          pulse_seconds: "{{ seconds | default(states('input_number.webrelay_pulse_' ~ (relay | int)), true) }}"
+      - if:
+          - condition: template
+            value_template: "{{ relay is not defined or not is_number(relay) or (relay | float) not in [1, 2, 3, 4] or not (0.1 <= (pulse_seconds | float) <= 86400) }}"
+        then:
+          - stop: "Relay must be 1-4 and pulse duration must be 0.1-86400 seconds."
+            error: true
+      - action: modbus.write_register
+        data:
+          hub: webrelay_quad
+          slave: 255
+          address: "{{ 16 + ((relay | int) - 1) * 2 }}"
+          value: "{%- set b = pack(pulse_seconds | float, '>f') -%}{{ [unpack(b, '>H', 2), unpack(b, '>H', 0)] }}"
+
+  webrelay_set_all:
+    alias: WebRelay set all relays
+    mode: queued
+    fields:
+      relay_1: {name: Relay 1, default: false, selector: {boolean: null}}
+      relay_2: {name: Relay 2, default: false, selector: {boolean: null}}
+      relay_3: {name: Relay 3, default: false, selector: {boolean: null}}
+      relay_4: {name: Relay 4, default: false, selector: {boolean: null}}
+    sequence:
+      - action: modbus.write_coil
+        data:
+          hub: webrelay_quad
+          slave: 255
+          address: 0
+          state: "{{ [relay_1 | default(false) | bool(false), relay_2 | default(false) | bool(false), relay_3 | default(false) | bool(false), relay_4 | default(false) | bool(false)] }}"
+
+  webrelay_all_off:
+    alias: WebRelay all relays off
+    sequence:
+      - action: modbus.write_coil
+        data: {hub: webrelay_quad, slave: 255, address: 0, state: [false, false, false, false]}

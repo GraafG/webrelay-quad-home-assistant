@@ -1,0 +1,112 @@
+title: "WebRelay · XML"
+path: webrelay-xml
+icon: mdi:xml
+type: sections
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: stateFull.xml state and commands
+        heading_style: title
+      - type: markdown
+        content: "XML state is polled from stateFull.xml every 10 seconds. Pulses shorter than 10 seconds may finish between reads. Commands use GET; state is not independent contact feedback."
+      - type: entities
+        title: Relay 1
+        entities:
+          - binary_sensor.webrelay_xml_relay_1
+          - input_number.webrelay_pulse_1
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Relay 1 on
+            icon: mdi:power
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 1, state: 1}}
+          - type: button
+            name: Relay 1 off
+            icon: mdi:power-off
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 1, state: 0}}
+          - type: button
+            name: Relay 1 pulse
+            icon: mdi:timer-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_relay, data: {relay: 1}}
+          - type: button
+            name: Relay 1 preset
+            icon: mdi:timer-cog-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_preset, data: {relay: 1}}
+      - type: entities
+        title: Relay 2
+        entities:
+          - binary_sensor.webrelay_xml_relay_2
+          - input_number.webrelay_pulse_2
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Relay 2 on
+            icon: mdi:power
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 2, state: 1}}
+          - type: button
+            name: Relay 2 off
+            icon: mdi:power-off
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 2, state: 0}}
+          - type: button
+            name: Relay 2 pulse
+            icon: mdi:timer-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_relay, data: {relay: 2}}
+          - type: button
+            name: Relay 2 preset
+            icon: mdi:timer-cog-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_preset, data: {relay: 2}}
+      - type: entities
+        title: Relay 3
+        entities:
+          - binary_sensor.webrelay_xml_relay_3
+          - input_number.webrelay_pulse_3
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Relay 3 on
+            icon: mdi:power
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 3, state: 1}}
+          - type: button
+            name: Relay 3 off
+            icon: mdi:power-off
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 3, state: 0}}
+          - type: button
+            name: Relay 3 pulse
+            icon: mdi:timer-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_relay, data: {relay: 3}}
+          - type: button
+            name: Relay 3 preset
+            icon: mdi:timer-cog-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_preset, data: {relay: 3}}
+      - type: entities
+        title: Relay 4
+        entities:
+          - binary_sensor.webrelay_xml_relay_4
+          - input_number.webrelay_pulse_4
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Relay 4 on
+            icon: mdi:power
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 4, state: 1}}
+          - type: button
+            name: Relay 4 off
+            icon: mdi:power-off
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_set_relay, data: {relay: 4, state: 0}}
+          - type: button
+            name: Relay 4 pulse
+            icon: mdi:timer-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_relay, data: {relay: 4}}
+          - type: button
+            name: Relay 4 preset
+            icon: mdi:timer-cog-outline
+            tap_action: {action: perform-action, perform_action: script.webrelay_http_pulse_preset, data: {relay: 4}}
+      - type: button
+        name: Turn all relays off
+        icon: mdi:power
+        tap_action:
+          action: perform-action
+          perform_action: script.webrelay_http_all_off
+          confirmation:
+            text: Turn all four relays off?

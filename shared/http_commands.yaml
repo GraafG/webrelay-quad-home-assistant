@@ -1,0 +1,106 @@
+# One command service and one script API shared by the XML and HTTP tabs.
+# Replace 192.0.2.10 with the device IP or use tools\generate_packages.py.
+# All commands are GET-only; non-2xx responses stop the calling script.
+
+rest_command:
+  webrelay_http_get:
+    url: "http://192.0.2.10/stateFull.xml?{{ query }}"
+    method: get
+    timeout: 5
+
+script:
+  webrelay_http_set_relay:
+    alias: WebRelay HTTP set relay
+    mode: queued
+    fields:
+      relay:
+        default: 1
+        selector: {number: {min: 1, max: 4, mode: box}}
+      state:
+        selector: {select: {options: ["0", "1"]}}
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ relay is not defined or not is_number(relay) or (relay | int) not in [1, 2, 3, 4] or state is not defined or (state | string) not in ['0', '1'] }}"
+        then:
+          - stop: "Relay must be 1-4 and state must be 0 or 1."
+            error: true
+      - action: rest_command.webrelay_http_get
+        data: {query: "relay{{ relay }}State={{ state }}"}
+        response_variable: webrelay_http_response
+        continue_on_error: false
+      - if:
+          - condition: template
+            value_template: "{{ (webrelay_http_response.status | default(0) | int) < 200 or (webrelay_http_response.status | default(0) | int) >= 300 }}"
+        then:
+          - stop: "WebRelay HTTP command returned HTTP {{ webrelay_http_response.status | default('no status') }}."
+            error: true
+
+  webrelay_http_pulse_relay:
+    alias: WebRelay HTTP pulse relay
+    mode: queued
+    fields:
+      relay:
+        default: 1
+        selector: {number: {min: 1, max: 4, mode: box}}
+      seconds:
+        description: Optional override; otherwise the shared helper for the relay is used.
+        selector: {number: {min: 0.1, max: 86400, step: 0.1, unit_of_measurement: s, mode: box}}
+    sequence:
+      - variables:
+          pulse_seconds: "{{ seconds | default(states('input_number.webrelay_pulse_' ~ (relay | int)), true) }}"
+      - if:
+          - condition: template
+            value_template: "{{ relay is not defined or not is_number(relay) or (relay | int) not in [1, 2, 3, 4] or not (0.1 <= (pulse_seconds | float) <= 86400) }}"
+        then:
+          - stop: "Relay must be 1-4 and pulse duration must be 0.1-86400 seconds."
+            error: true
+      - action: rest_command.webrelay_http_get
+        data: {query: "relay{{ relay }}State=2&pulseTime{{ relay }}={{ pulse_seconds }}"}
+        response_variable: webrelay_http_response
+        continue_on_error: false
+      - if:
+          - condition: template
+            value_template: "{{ (webrelay_http_response.status | default(0) | int) < 200 or (webrelay_http_response.status | default(0) | int) >= 300 }}"
+        then:
+          - stop: "WebRelay HTTP pulse returned HTTP {{ webrelay_http_response.status | default('no status') }}."
+            error: true
+
+  webrelay_http_pulse_preset:
+    alias: WebRelay HTTP pulse preset
+    mode: queued
+    fields:
+      relay:
+        default: 1
+        selector: {number: {min: 1, max: 4, mode: box}}
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ relay is not defined or not is_number(relay) or (relay | int) not in [1, 2, 3, 4] }}"
+        then:
+          - stop: "Relay must be 1-4."
+            error: true
+      - action: rest_command.webrelay_http_get
+        data: {query: "relay{{ relay }}State=2"}
+        response_variable: webrelay_http_response
+        continue_on_error: false
+      - if:
+          - condition: template
+            value_template: "{{ (webrelay_http_response.status | default(0) | int) < 200 or (webrelay_http_response.status | default(0) | int) >= 300 }}"
+        then:
+          - stop: "WebRelay HTTP preset pulse returned HTTP {{ webrelay_http_response.status | default('no status') }}."
+            error: true
+
+  webrelay_http_all_off:
+    alias: WebRelay HTTP all relays off
+    sequence:
+      - action: rest_command.webrelay_http_get
+        data: {query: "relay1State=0&relay2State=0&relay3State=0&relay4State=0"}
+        response_variable: webrelay_http_response
+        continue_on_error: false
+      - if:
+          - condition: template
+            value_template: "{{ (webrelay_http_response.status | default(0) | int) < 200 or (webrelay_http_response.status | default(0) | int) >= 300 }}"
+        then:
+          - stop: "WebRelay HTTP all-off returned HTTP {{ webrelay_http_response.status | default('no status') }}."
+            error: true
